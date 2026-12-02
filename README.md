@@ -148,9 +148,7 @@ python examples/quickstart_inference.py
 1. **背景扣除**：模型在无背景的模拟谱与背景扣除后的实验谱上训练与验证。若原始 XRD 数据存在明显的非晶馒头峰或仪器底噪斜坡，**请先做基线/背景扣除**后再输入。
 2. **准确填写 X 射线波长**：模型内部统一在 20 keV（ $`\lambda = 0.61992\ \text{Å}`$ ）、 $`2\theta \in [5^\circ, 20^\circ]`$ 的 8,192 点网格上推理。`preprocess.py` 会按布拉格定律将不同靶材的 $`2\theta`$ 坐标换算至 20 keV 网格：
 
-   ```math
-   2\theta_{\text{20 keV}} = 2 \arcsin\left(\frac{0.61992}{\lambda_{\text{exp}}}\sin\theta_{\text{exp}}\right)
-   ```
+   $$ 2\theta_{\text{20 keV}} = 2 \arcsin\left(\frac{0.61992}{\lambda_{\text{exp}}}\sin\theta_{\text{exp}}\right) $$
 
    对应常见实验室 Cu $`K\alpha`$（1.5406 Å）的等效扫描范围约为 $`2\theta_{\text{Cu}} \in [12.4^\circ, 51.3^\circ]`$，建议实测谱尽量完整覆盖该角度区间（至少覆盖 12°–52°）。
 3. **Niggli 约化晶胞约定**：模型输出的 6 个晶胞参数 $`[a, b, c, \alpha, \beta, \gamma]`$ 为 **规范 Niggli 约化原胞（Primitive Niggli Cell）**，对于非简单格子（如面心 $`F`$、体心 $`I`$、底心 $`C`$），其约化胞边长与惯用单胞（Conventional Cell）存在标准基矢变换关系。

@@ -1,0 +1,3 @@
+# Mark self-contained HTML report as generated documentation so GitHub Linguist
+# accurately reports repository language statistics (Python / Shell).
+project_overview.html linguist-documentation linguist-generated=true
