@@ -1,0 +1,21 @@
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.venv/
+venv/
+
+# Large model checkpoints & dataset archives hosted in GitHub Release (v1.0.0)
+# Download automatically with: bash scripts/download_assets.sh --all
+models/member_*.pt
+data/structures/mp_cifs_clean.tar.gz
+data/structures/cod_cifs_clean.tar.gz
+data/pxrd_simulated/sample_mp_100.bin
+data/pxrd_simulated/sample_cod_100.bin
+data/pxrd_experimental_rruff/rruff_eval.npz
+data/pxrd_experimental_rruff/XY_Processed.zip
+data/pxrd_experimental_rruff/DIF.zip

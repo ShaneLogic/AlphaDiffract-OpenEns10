@@ -1,0 +1,9 @@
+# Core inference dependencies (lightweight — sufficient for running the 10-model ensemble)
+torch>=2.1.0
+numpy>=1.24.0
+
+# Optional dependencies for full data curation / GSAS-II simulation / training pipeline
+# pymatgen>=2024.1.0
+# mp-api>=0.41.0
+# scipy>=1.11.0
+# pyyaml>=6.0

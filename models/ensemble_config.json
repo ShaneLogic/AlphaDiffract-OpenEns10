@@ -1,0 +1,44 @@
+{
+  "package_name": "AlphaDiffract-OpenEns10",
+  "version": "1.0.0",
+  "architecture": "ConvNeXt1D-MultiTask",
+  "num_models": 10,
+  "params_per_model": 8734989,
+  "member_files": [
+    "member_00.pt",
+    "member_01.pt",
+    "member_02.pt",
+    "member_03.pt",
+    "member_04.pt",
+    "member_05.pt",
+    "member_06.pt",
+    "member_07.pt",
+    "member_08.pt",
+    "member_09.pt"
+  ],
+  "input_spec": {
+    "radiation_energy_keV": 20.0,
+    "wavelength_angstrom": 0.61992,
+    "two_theta_range_deg": [5.0, 20.0],
+    "num_points": 8192,
+    "intensity_normalization": [0.0, 100.0]
+  },
+  "outputs": {
+    "crystal_system_classes": 7,
+    "space_group_classes": 230,
+    "lattice_parameters": ["a_A", "b_A", "c_A", "alpha_deg", "beta_deg", "gamma_deg"],
+    "lattice_convention": "Niggli reduced cell",
+    "ensemble_aggregation": {
+      "classification": "mean_softmax_probability",
+      "regression": "arithmetic_mean_with_symmetry_refinement"
+    }
+  },
+  "training_data_summary": {
+    "sources": ["Materials Project (MP, 147,538 structures)", "Crystallography Open Database inorganic subset (COD incl. AMCSD, 39,516 structures)"],
+    "total_structures": 187054,
+    "simulated_patterns_per_structure": 100,
+    "total_simulated_patterns": 18705400,
+    "train_val_split": "90% / 10% stratified by source, isolated by structure ID",
+    "space_group_coverage": "229 / 230"
+  }
+}

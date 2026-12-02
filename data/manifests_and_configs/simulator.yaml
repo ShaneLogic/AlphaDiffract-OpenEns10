@@ -1,0 +1,41 @@
+# AlphaDiffract simulator configuration (containerized, self-contained)
+# This job reads CIFs from /data/raw_cif (produced by the downloader service)
+# and writes simulated patterns to /data/sim_patterns.
+
+# --- Paths ---
+# NOTE: These paths are mounted inside the Docker container
+# To change folder on system modify the compose.yaml volume mappings
+input_directory: "/data/raw_cif"        # Downloader output 
+output_directory: "/data/dataset" 
+error_directory: "/data/error_logs"  
+instprm_file: "/app/configs/instruments/11_id.prm.instprm"
+worker_base_dir: "/data/workers"
+
+# --- Execution Control ---
+parallel_jobs: 256
+sims_per_file: 100
+master_seed: 42          
+cleanup_worker_dirs: true
+progress_step_pct: 0.1   # Progress logging interval in percent
+log_to_console: false     
+ 
+# If true, read SG from "# _original_symmetry_space_group_name_H-M" comment in CIF
+# If using custom CIFs without this comment, set to false to use standard tags
+parse_from_comment: true  
+
+# --- Simulation Parameter Ranges ---
+strain_range: [500, 10000]
+size_range: [0.1, 1.0]
+U_range: [0.0, 3.0]
+V_range: [-1.0, 0.0]
+W_range: [0.0, 4.0]
+st_range: [5.0, 5.0]
+en_range: [20.0, 20.0]
+Npoints_range: [8192, 8192]
+scaler_range: [1.0, 1.0]
+wl_range: [0.6199, 0.6199]
+
+# --- Noise Parameter Ranges ---
+# Rely on dynamic train-time noise augmentation in trainer config, so set to zero for now.
+proportional_noise_range: [0.0, 0.0]
+constant_noise_range: [0.0, 0.0]

@@ -1,0 +1,14 @@
+#GSAS-II instrument parameter file; do not add/delete items!
+Type:PXC
+Bank:1.0
+Lam:0.413263
+Polariz.:0.99
+Azimuth:0.0
+Zero:0.0
+U:1.163
+V:-0.126
+W:0.063
+X:0.0
+Y:0.0
+Z:0.0
+SH/L:0.002

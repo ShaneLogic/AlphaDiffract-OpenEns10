@@ -1,0 +1,31 @@
+# Downloader configuration
+# This config controls lattice standardization and structural filters applied
+# during download.
+#
+# Defaults below are set per paper:
+
+# Where to write CIF files inside the container (mounted to ./data/raw_cif on host via compose)
+# NOTE: These paths are mounted inside the Docker container
+# To change folder on system modify the compose.yaml volume mappings
+output_directory: "/tmp/alphadiffract/raw_cif_mp"
+
+# If true, do not overwrite existing CIF files
+skip_existing: true
+
+# Lattice reduction tolerances (Niggli reduction of conventional standard structure)
+representation:
+  symprec: 0.01            
+  angle_tolerance: 5.0   
+
+# Initial structural filters (applied to standardized structure)
+filters:
+  max_atoms: 500
+
+  min_volume:
+  max_volume: 100000
+
+  require_spacegroup_stability: true
+  symprecs: [0.01, 0.05, 0.1]
+  angle_tolerances: [0.1, 1.0, 2.5, 5.0]
+  check_reduced_cell_consistency: true
+  rtol: 1e-3
