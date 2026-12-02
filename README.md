@@ -2,70 +2,70 @@
 
 # AlphaDiffract-OpenEns10
 
-**基于公开晶体数据的 10 模型深度集成粉末 X 射线衍射（PXRD）结构解析包**
+**基于公开晶体数据库的粉末 X 射线衍射（PXRD）对称性与晶胞参数预测模型（10 模型深度集成）**
 
-[![Interactive Report](https://img.shields.io/badge/交互式评估报告-在线查看-0d9488?style=flat-square&logo=plotly&logoColor=white)](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html)
+[![Project Report](https://img.shields.io/badge/技术报告-数据与评测结果-0d9488?style=flat-square)](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html)
 [![Release v1.0.0](https://img.shields.io/badge/Release-v1.0.0-0f4c81?style=flat-square&logo=github)](https://github.com/ShaneLogic/AlphaDiffract-OpenEns10/releases/tag/v1.0.0)
-[![Dataset](https://img.shields.io/badge/Open%20Dataset-187%2C054%20CIFs-2563eb?style=flat-square)](./data/DATA_README.md)
+[![Dataset](https://img.shields.io/badge/Dataset-187%2C054%20CIFs-2563eb?style=flat-square)](./data/DATA_README.md)
 [![PyTorch](https://img.shields.io/badge/PyTorch-CPU%20%7C%20CUDA%20%7C%20MPS-ee4c2c?style=flat-square&logo=pytorch&logoColor=white)](./requirements.txt)
 
 <p>
-  <a href="https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html">在线评估报告</a> ·
-  <a href="#核心性能基准">核心性能</a> ·
+  <a href="https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html">技术报告</a> ·
+  <a href="#基准评测结果">基准评测</a> ·
   <a href="#快速开始">快速开始</a> ·
-  <a href="#输入数据规范与适用边界">输入规范</a> ·
-  <a href="#仓库结构与数据资产">仓库与资产</a> ·
-  <a href="#微调与基准评测">微调与评测</a>
+  <a href="#输入规范与适用范围">输入规范</a> ·
+  <a href="#仓库结构与数据下载">数据与结构</a> ·
+  <a href="#训练微调与评测复现">训练与复现</a>
 </p>
 
 </div>
 
-> [!TIP]
-> **在线交互式评估报告**：直接点击打开 [**project_overview.html（浏览器在线渲染版）**](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html)，交互查看数据集分布、10 模型训练误差收敛曲线、集成验证增益以及与 Hugging Face 开源单模型、文献闭源集成模型的对比图表。（克隆仓库后亦可直接双击本地 `project_overview.html` 离线浏览。）
+> [!NOTE]
+> 完整的数据集分布统计、训练收敛过程与跨基准对比图表见 [**技术报告（Project Overview）**](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html)。
 
 ---
 
 ## 概览
 
-本项目基于公开晶体数据库 **Materials Project（147,538 个理论无机结构）** 与清洗后的 **COD（39,516 个公开实验无机结构，含 7,391 条 AMCSD 矿物）**，通过物理衍射模拟生成 1,870.5 万条 PXRD 谱图，独立训练 10 个同构 1D ConvNeXt 构成深度集成模型（Deep Ensemble）。
+本仓库提供一套基于公开无机晶体数据库 **Materials Project（147,538 个理论计算结构）** 与 **COD（39,516 个经无机质控筛选的实验结构，含 7,391 条 AMCSD 天然矿物）** 训练的 **10 模型同构深度集成（10-Model Deep Ensemble）** 模型。全量训练集经物理衍射模拟生成 18,705,400 条一维 PXRD 谱图，独立训练 10 个 1D ConvNeXt 网络以实现端到端晶体对称性与晶胞参数预测。
 
-- **输入数据**：任意常见靶材（Cu / Mo / Co / Fe / Cr / Ag $`K\alpha`$ 或 20 keV 同步辐射）的一维背景扣除 PXRD 谱图。
-- **集成推理**：自动按布拉格定律重采样至 20 keV $`[5^\circ, 20^\circ]`$（8,192 点），10 个独立模型并行预测并取概率与晶胞参数均值。
-- **预测输出**：① **7 大晶系**概率与置信度；② **230 种空间群** Top-K 候选清单；③ **对称性精修 Niggli 晶胞** $`[a, b, c, \alpha, \beta, \gamma]`$ 及 10 模型集成标准差。
+- **输入**：常见 X 射线源（Cu / Mo / Co / Fe / Cr / Ag $`K\alpha`$ 或 20 keV 同步辐射）测得并扣除背底的一维 PXRD 谱图。
+- **推理**：依据布拉格定律将输入谱图重采样至 20 keV $`[5^\circ, 20^\circ]`$（8,192 个采样点），由 10 个独立成员模型并行推理并聚合预测分布。
+- **输出**：① **7 大晶系**概率分布与置信度；② **230 种空间群** Top-K 候选排序；③ **对称性约束精修后的 Niggli 约化晶胞** $`[a, b, c, \alpha, \beta, \gamma]`$ 及 10 模型集成标准差。
 
 ---
 
-## 核心性能基准
+## 基准评测结果
 
-在完全相同的 **RRUFF 天然矿物实验基准集（1,309 条实测谱图）** 上，与 Hugging Face 公开单模型权重（`linked-liszt/OpenAlphaDiffract`，仅 MP 训练）进行同场对比：
+在 **RRUFF 天然矿物实验基准集（1,309 条实验谱图）** 上，在统一预处理与评估协议下与 Hugging Face 公开单模型权重（`linked-liszt/OpenAlphaDiffract`，仅基于 MP 训练）对比结果如下：
 
-| 模型版本 | 训练数据源 | RRUFF 全量<br>(N = 1,309)<br>CS / SG | 纯实测单相<br>(N = 1,110)<br>CS / SG | 严格未见 Unique<br>(N = 231)<br>CS / SG | 空间群 Top-5<br>(全量 / 单相) | 精修晶胞 MAE<br>(长度 / 角度) |
+| 模型 | 训练数据源 | RRUFF 全量<br>(N = 1,309)<br>CS / SG | 纯实测单相<br>(N = 1,110)<br>CS / SG | 严格未见 Unique<br>(N = 231)<br>CS / SG | 空间群 Top-5<br>(全量 / 单相) | 精修晶胞 MAE<br>(长度 / 角度) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **HF 开源单模型** | 仅 MP | 53.78% / 34.99% | 55.23% / 35.77% | 36.80% / 16.02% | 63.79% / 64.14% | 2.50 Å / 3.66° |
+| **HF 公开单模型** | 仅 MP | 53.78% / 34.99% | 55.23% / 35.77% | 36.80% / 16.02% | 63.79% / 64.14% | 2.50 Å / 3.66° |
 | **本项目 10 模型集成** | **MP + COD** | **72.65% / 60.12%** | **74.14% / 60.63%** | **45.45% / 23.38%** | **77.46% / 78.02%** | **2.22 Å / 2.87°** |
-| **同场净提升（Δ）** | — | **+18.87% / +25.13%** | **+18.92% / +24.86%** | **+8.66% / +7.36%** | **+13.67% / +13.87%** | **-0.28 Å / -0.79°** |
+| **相对变化（Δ）** | — | **+18.87% / +25.13%** | **+18.92% / +24.86%** | **+8.66% / +7.36%** | **+13.67% / +13.87%** | **-0.28 Å / -0.79°** |
 
-- **统计显著性（配对 McNemar 检验）**：RRUFF 全量空间群提升 $`p = 1.1 \times 10^{-63}`$（354 条仅本项目正确 vs 25 条仅 HF 正确）；严格未见去重子集（±3% 边长 / ±2° 夹角，不限化学式）晶系与空间群分别达 $`p = 0.0158`$ 与 $`p = 0.0015`$。
-- **带噪模拟验证集**：MP 验证集 **77.49% CS / 60.12% SG**（文献闭源 10 集成报告值为 79.00% / 59.54%）；COD 实验相验证集 **86.56% CS / 73.70% SG**（同场高于 HF 开源单模型 +9.89% CS / +16.63% SG）。
-- 完整多口径评测表与图表见 [**在线交互式评估报告**](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html) 与 [evaluation/ensemble_eval_report_rruff.md](./evaluation/ensemble_eval_report_rruff.md)。
+- **统计显著性（配对 McNemar 检验）**：在 RRUFF 全量集上空间群预测提升达到 $`p = 1.1 \times 10^{-63}`$（354 条仅本模型正确，25 条仅 HF 模型正确）；按同空间群与晶胞容差（边长 ±3%、夹角 ±2°，不限化学式）剥离训练集重叠样本后的严格未见子集（N = 231）上，晶系与空间群分别达到 $`p = 0.0158`$ 与 $`p = 0.0015`$。
+- **含噪模拟验证集**：MP 验证集（N = 50,000）准确率为 **77.49% CS / 60.12% SG**（文献闭源 MP + ICSD 10 模型集成报告值为 79.00% / 59.54%）；COD 实验相验证集（N = 50,000）准确率为 **86.56% CS / 73.70% SG**（较 HF 单模型分别提升 +9.89% CS 与 +16.63% SG）。
+- 完整多子集评测数据与可视化分析见 [技术报告](https://shanelogic.github.io/AlphaDiffract-OpenEns10/project_overview.html) 与 [evaluation/ensemble_eval_report_rruff.md](./evaluation/ensemble_eval_report_rruff.md)。
 
 ---
 
 ## 快速开始
 
-推理模块仅依赖 **PyTorch** 与 **NumPy**（无需 PyTorch Lightning 或 pymatgen），原生支持 **CPU / NVIDIA CUDA / Apple Silicon MPS**。
+推理模块仅依赖 **PyTorch** 与 **NumPy**，支持 **CPU / NVIDIA CUDA / Apple Silicon (MPS)**。
 
-### 1. 克隆仓库并下载模型权重
+### 1. 安装依赖与下载预训练权重
 
 ```bash
 git clone https://github.com/ShaneLogic/AlphaDiffract-OpenEns10.git
 cd AlphaDiffract-OpenEns10
 pip install -r requirements.txt
 
-# 从 GitHub Release (v1.0.0) 下载 10 模型权重（压缩包 ~309 MB，解压后 ~352 MB，自动校验 SHA-256）
+# 下载 10 个成员模型权重（压缩包约 309 MB，解压后约 352 MB，自动校验 SHA-256）
 bash scripts/download_assets.sh --models
 
-# 如需同时下载全量 CIF、模拟样例谱与 RRUFF 基准集（总下载包 ~684 MB）：
+# 如需同时下载全量 CIF、模拟谱图样例与 RRUFF 实验基准（总下载包约 684 MB）：
 # bash scripts/download_assets.sh --all
 ```
 
@@ -74,28 +74,28 @@ bash scripts/download_assets.sh --models
 支持 `.xy`、`.txt`、`.csv`、`.dat`、`.npy` 单文件或目录批量输入：
 
 ```bash
-# 1) 单条 Cu Kα 实验谱图推理（自动识别文件头波长，或通过 --wavelength 手动指定）
+# 1) 单条 Cu Kα 实验谱图推理（自动解析文件头波长，或通过 --wavelength 手动指定）
 python -m alphadiffract.cli examples/sample_spectra/Quartz_R040031.txt --wavelength CuKa
 
-# 2) 批量推理目录并导出 JSON / CSV
+# 2) 目录批量推理并导出 JSON / CSV 结果
 python -m alphadiffract.cli examples/sample_spectra/ --output predictions.json
 python -m alphadiffract.cli examples/sample_spectra/ --output predictions.csv
 
-# 3) 指定其他 X 射线靶材或数值波长（Å）与推理设备
+# 3) 指定其他 X 射线波长（Å）与推理设备
 python -m alphadiffract.cli your_MoKa.xy --wavelength 0.71073 --top-k 5 --device cuda
 ```
 
 > [!NOTE]
-> 默认加载全部 10 个成员模型以获得最佳精度与不确定度估计；若需加快初筛速度，可指定 `--n-models 5` 或 `--n-models 1`。内置 5 条矿物样例也可通过 `python examples/quickstart_inference.py` 一键测试。
+> 默认加载全部 10 个成员模型以获得集成精度与不确定度估计；如需缩短推理耗时，可通过 `--n-models 5` 或 `--n-models 1` 调整成员数。运行 `python examples/quickstart_inference.py` 可测试内置的 5 条矿物实验谱示例。
 
 ### 3. Python API 调用
 
-#### 方式 A：直接推理实验文本文件（自动波长换算）
+#### 方式 A：直接读取实验谱图文件（自动波长换算）
 
 ```python
 from alphadiffract import AlphaDiffractEnsemble
 
-# 自动加载 models/ 下全部 10 个模型（自动选择 cuda / mps / cpu）
+# 加载 models/ 下全部 10 个模型（自动选择 cuda / mps / cpu）
 ens = AlphaDiffractEnsemble.from_dir("models", device="auto")
 
 # 对 Cu Kα 加权平均波长 (1.541838 Å) 的两列 (2θ, Intensity) 文件推理
@@ -121,7 +121,7 @@ from alphadiffract import AlphaDiffractEnsemble, convert_to_model_grid
 
 ens = AlphaDiffractEnsemble.from_dir("models", device="cuda")
 
-# 将多条实验谱 (two_theta_deg, intensity) 统一转换至 20 keV 8,192 点网格
+# 将多条实验谱 (two_theta_deg, intensity) 统一重采样至 20 keV 8,192 点网格
 patterns = np.stack([
     convert_to_model_grid(tt, inten, wavelength_a=1.5406)
     for tt, inten in your_spectra_list
@@ -137,21 +137,21 @@ out = ens.predict_batch(patterns, batch_size=128, top_k=5, already_normalized=Tr
 
 ---
 
-## 输入数据规范与适用边界
+## 输入规范与适用范围
 
-### 1. 背景扣除
+### 1. 背底扣除
 
-模型在无背景的物理模拟谱与背景扣除后的实验谱上训练与验证。若原始 XRD 存在明显的非晶馒头峰或仪器底噪斜坡，**请先进行基线/背景扣除**后再输入。
+模型在无背底的物理模拟谱与背底扣除后的实验谱上训练和验证。若原始 XRD 存在明显的非晶散射宽峰或仪器背底斜坡，**应先完成基线/背底扣除**后再输入模型。
 
 ### 2. X 射线波长与等效扫描范围
 
-模型内部统一在 20 keV（$`\lambda = 0.61992\ \text{Å}`$）、$`2\theta \in [5^\circ, 20^\circ]`$ 的 8,192 点网格上推理。`preprocess.py` 会按布拉格定律将不同靶材的 $`2\theta`$ 坐标自动换算至 20 keV 网格：
+模型统一在 20 keV（$`\lambda = 0.61992\ \text{Å}`$）、$`2\theta \in [5^\circ, 20^\circ]`$ 的 8,192 点网格上进行推理。`preprocess.py` 依据布拉格定律将不同 X 射线源的 $`2\theta`$ 坐标换算至 20 keV 网格：
 
 $$
 2\theta_{\text{20 keV}} = 2 \arcsin\left(\frac{0.61992}{\lambda_{\text{exp}}}\sin\theta_{\text{exp}}\right)
 $$
 
-常见 X 射线源对应的 CLI 别名、波长及建议覆盖扫描区间：
+常见 X 射线源对应的 CLI 参数别名、波长及建议覆盖扫描范围：
 
 | 射线源 | `--wavelength` 别名 | 波长 $`\lambda`$ (Å) | 等效 20 keV 扫描范围 ($`2\theta`$) |
 | :--- | :---: | :---: | :---: |
@@ -164,65 +164,65 @@ $$
 
 ### 3. Niggli 约化晶胞约定
 
-模型输出的 6 个晶胞参数 $`[a, b, c, \alpha, \beta, \gamma]`$ 为 **规范 Niggli 约化原胞（Primitive Niggli Cell）**。对于非简单格子（如面心 $`F`$、体心 $`I`$、底心 $`C`$），约化原胞边长与惯用单胞（Conventional Cell）之间存在标准基矢变换关系。
+模型输出的 6 个晶胞参数 $`[a, b, c, \alpha, \beta, \gamma]`$ 采用 **规范 Niggli 约化原胞（Primitive Niggli Cell）** 表示。对于非简单格子（面心 $`F`$、体心 $`I`$、底心 $`C`$），约化原胞与惯用单胞（Conventional Cell）之间存在标准基矢变换关系。
 
-### 4. 适用边界
+### 4. 适用范围与限制
 
-- **适用场景**：单相无机多晶粉末 PXRD 的对称性初筛与 Top-5 空间群候选排序（RRUFF 全量与单相集 Top-5 空间群准确率分别为 **77.46%** 与 **78.02%**）。
-- **物理限制**：当前未显式建模多相混合物与强择优取向（织构）；预测晶胞参数适用于指标化初筛与排序，高精度晶胞精修仍建议结合 Top-K 候选空间群执行 Pawley / Le Bail / Rietveld 精修。
+- **适用场景**：单相无机多晶粉末 PXRD 的晶系/空间群初筛及 Top-5 候选排序（RRUFF 全量与单相集 Top-5 空间群准确率分别为 **77.46%** 与 **78.02%**）。
+- **物理限制**：当前模型未显式建模多相混合物与强择优取向（织构）；预测晶胞参数适用于指标化初筛与候选排序，高精度晶胞常数测定建议结合 Top-K 候选空间群执行 Pawley / Le Bail / Rietveld 精修。
 
 ---
 
-## 仓库结构与数据资产
+## 仓库结构与数据下载
 
-### GitHub Release `v1.0.0` 二进制资产清单
+### 预训练权重与数据集归档（Release `v1.0.0`）
 
-大体积权重与数据归档托管于 [Release v1.0.0](https://github.com/ShaneLogic/AlphaDiffract-OpenEns10/releases/tag/v1.0.0)，可通过 `scripts/download_assets.sh` 按需拉取并自动校验 `SHA256SUMS.txt`：
+模型权重与数据归档发布于 [GitHub Release v1.0.0](https://github.com/ShaneLogic/AlphaDiffract-OpenEns10/releases/tag/v1.0.0)，可通过 `scripts/download_assets.sh` 按需下载并自动校验 `SHA256SUMS.txt`：
 
-| 下载参数 | 压缩体积 | Release 归档与解压内容 |
+| 下载参数 | 压缩体积 | 归档文件与解压内容 |
 | :--- | :---: | :--- |
 | `--models` | 309 MB | `alphadiffract-openens10-models.tar.gz` — `models/member_00..09.pt`（10 模型权重） |
 | `--structures` | 141 MB | `mp_cifs_clean.tar.gz` + `cod_cifs_clean.tar.gz` — `data/structures/`（187,056 个 CIF） |
 | `--simulated` | 137 MB | `pxrd_simulated_sample_20k.tar.gz` — `data/pxrd_simulated/`（20,000 条模拟谱样例） |
-| `--rruff` | 97 MB | `rruff_experimental_benchmark.tar.gz` — `data/pxrd_experimental_rruff/`（1,309 条实测基准） |
-| `--all` | 684 MB | 下载并校验上述全部 5 个归档，完整还原推理权重与数据集资产 |
+| `--rruff` | 97 MB | `rruff_experimental_benchmark.tar.gz` — `data/pxrd_experimental_rruff/`（1,309 条实验基准） |
+| `--all` | 684 MB | 下载并校验上述全部 5 个归档，还原全部权重与数据集文件 |
 
 ### 目录结构
 
 ```text
 AlphaDiffract-OpenEns10/
 ├── README.md                          # 使用说明文档
-├── project_overview.html              # 交互式评估报告（在线渲染版由 GitHub Pages 托管）
-├── requirements.txt                   # 推理与训练依赖
+├── project_overview.html              # 数据集分布、训练收敛与基准对比报告
+├── requirements.txt                   # 运行依赖清单
 ├── scripts/
 │   └── download_assets.sh             # 从 Release v1.0.0 按需下载权重与数据（含 SHA-256 校验）
-├── models/                            # 模型配置、最大子群图与 10 模型权重目录（.pt 由 Release 托管）
-│   ├── ensemble_config.json           # 网络结构、输入网格规范与成员清单
+├── models/                            # 模型配置、最大子群图与预训练权重目录（.pt 见 Release）
+│   ├── ensemble_config.json           # 网络架构、输入网格规范与成员清单
 │   └── maxsub.json                    # 230 空间群最大子群图距离矩阵（GEMD）
-├── alphadiffract/                     # 零额外框架依赖的纯 PyTorch 推理包
+├── alphadiffract/                     # 纯 PyTorch 推理模块
 │   ├── model.py                       # 1D ConvNeXt 三头网络（晶系 / 空间群 / 晶胞）
-│   ├── preprocess.py                  # 实验谱读取、布拉格波长换算与归一化
-│   ├── ensemble.py                    # AlphaDiffractEnsemble 推理 API（含对称精修与不确定度）
+│   ├── preprocess.py                  # 实验谱图读取、布拉格波长换算与归一化
+│   ├── ensemble.py                    # AlphaDiffractEnsemble 推理接口（含对称精修与不确定度）
 │   └── cli.py                         # 命令行批量推理入口
 ├── examples/
 │   ├── quickstart_inference.py        # 最小可运行 Python 推理示例
-│   └── sample_spectra/                # 5 条真实矿物实验 PXRD 样例（石英/方解石/刚玉/赤铁矿/黄铁矿）
-├── data/                              # 数据集资产与配置（详见 data/DATA_README.md）
-│   ├── structures/                    # 187,056 个标准 CIF 归档目录（Release 托管）
-│   ├── pxrd_simulated/                # 20,000 条模拟样例（Release 托管）+ 188 分片元数据索引
-│   ├── pxrd_experimental_rruff/       # RRUFF 实测基准（Release 托管）与严苛去重掩码
-│   └── manifests_and_configs/         # 锁定 90/10 划分清单、GSAS-II 仪器参数与模拟账本
-├── training_pipeline/                 # 清洗、GSAS-II 模拟、训练与同场基准评测完整源码
-└── evaluation/                        # 10 模型训练历史曲线与最终评测 JSON / Markdown 报告
+│   └── sample_spectra/                # 5 条矿物实验 PXRD 示例（石英/方解石/刚玉/赤铁矿/黄铁矿）
+├── data/                              # 数据集文件与配置（详见 data/DATA_README.md）
+│   ├── structures/                    # 187,056 个标准 CIF 归档目录（见 Release）
+│   ├── pxrd_simulated/                # 20,000 条模拟样例（见 Release）+ 188 分片元数据索引
+│   ├── pxrd_experimental_rruff/       # RRUFF 实验基准（见 Release）与训练集重叠去重掩码
+│   └── manifests_and_configs/         # 90/10 结构级划分清单、GSAS-II 仪器参数与模拟记录
+├── training_pipeline/                 # 数据筛选、GSAS-II 模拟、训练与基准评测源码
+└── evaluation/                        # 10 模型训练历史曲线与基准评测 JSON / Markdown 记录
 ```
 
 ---
 
-## 微调与基准评测
+## 训练微调与评测复现
 
-数据规范与全量 285.4 GB（188 分片）模拟重建指南见 [data/DATA_README.md](./data/DATA_README.md)。
+数据集结构说明及全量 285.4 GB（188 分片）模拟谱图离线重建步骤见 [data/DATA_README.md](./data/DATA_README.md)。
 
-### 1. 使用 20,000 条模拟样例验证本地训练流程
+### 1. 使用 20,000 条模拟样例运行本地训练验证
 
 ```bash
 bash scripts/download_assets.sh --simulated --rruff
@@ -236,11 +236,11 @@ python training_pipeline/train_fast.py \
   --member-id 0 --seed 100 --epochs 2 --batch-size 64
 ```
 
-### 2. 基于预训练权重在自定义体系上定向微调
+### 2. 基于预训练权重在特定材料体系上微调
 
-在上述命令中增加 `--init-weights models/member_00.pt --lr 5e-5` 即可加载预训练权重并从第 0 轮开始微调（建议对 10 个成员分别独立微调以保留集成多样性）。若需从包含优化器状态的训练检查点 `last.pt` 中断续训，则使用 `--resume`。
+在上述命令中增加 `--init-weights models/member_00.pt --lr 5e-5`，可从预训练权重初始化并在第 0 轮启动定向微调（建议对 10 个成员分别独立微调以保持集成多样性）。若需从包含优化器状态的完整训练检查点 `last.pt` 中断续训，请使用 `--resume`。
 
-### 3. 复现 RRUFF 全口径（Full + Unique）同场评测
+### 3. 复现 RRUFF（Full 与 Unique 子集）基准评测
 
 ```bash
 bash scripts/download_assets.sh --models --rruff
@@ -256,7 +256,7 @@ python training_pipeline/eval_rruff_benchmark.py \
 
 ---
 
-## 参考与数据许可
+## 参考文献与数据源
 
-- **方法论参考**：Prince et al., *AlphaDiffract*, *npj Computational Materials* (2026) 及开源参考实现 [AdvancedPhotonSource/OpenAlphaDiffract](https://github.com/AdvancedPhotonSource/OpenAlphaDiffract)。
-- **公开数据源**：[Materials Project](https://materialsproject.org/)（CC BY 4.0）、[Crystallography Open Database (COD)](https://www.crystallography.net/cod/)（CC0，含 AMCSD 矿物子集）及 [RRUFF Project](https://rruff.info/)。
+- **方法与基线参考**：Prince et al., *AlphaDiffract*, *npj Computational Materials* (2026); 开源参考实现 [AdvancedPhotonSource/OpenAlphaDiffract](https://github.com/AdvancedPhotonSource/OpenAlphaDiffract)。
+- **公开晶体数据库**：[Materials Project](https://materialsproject.org/)（CC BY 4.0）、[Crystallography Open Database (COD)](https://www.crystallography.net/cod/)（CC0，含 AMCSD 矿物子集）及 [RRUFF Project](https://rruff.info/)。
