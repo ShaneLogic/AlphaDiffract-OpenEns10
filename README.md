@@ -29,11 +29,9 @@
 
 本项目基于公开晶体数据库 **Materials Project（147,538 个理论无机结构）** 与清洗后的 **COD（39,516 个公开实验无机结构，含 7,391 条 AMCSD 矿物）**，通过物理衍射模拟生成 1,870.5 万条 PXRD 谱图，独立训练 10 个同构 1D ConvNeXt 构成深度集成模型（Deep Ensemble）。
 
-| 阶段 | 说明 |
-| :--- | :--- |
-| **输入** | 任意常见靶材（Cu / Mo / Co / Fe / Cr / Ag $`K\alpha`$ 或 20 keV 同步辐射）的一维背景扣除 PXRD 谱图 |
-| **推理** | 自动按布拉格定律重采样至 20 keV $`[5^\circ, 20^\circ]`$（8,192 点），10 个独立模型并行预测并取概率/参数均值 |
-| **输出** | ① **7 大晶系**概率与置信度；② **230 种空间群** Top-K 候选清单；③ **对称性精修 Niggli 晶胞** $`[a, b, c, \alpha, \beta, \gamma]`$ 及 10 模型集成标准差 |
+- **输入数据**：任意常见靶材（Cu / Mo / Co / Fe / Cr / Ag $`K\alpha`$ 或 20 keV 同步辐射）的一维背景扣除 PXRD 谱图。
+- **集成推理**：自动按布拉格定律重采样至 20 keV $`[5^\circ, 20^\circ]`$（8,192 点），10 个独立模型并行预测并取概率与晶胞参数均值。
+- **预测输出**：① **7 大晶系**概率与置信度；② **230 种空间群** Top-K 候选清单；③ **对称性精修 Niggli 晶胞** $`[a, b, c, \alpha, \beta, \gamma]`$ 及 10 模型集成标准差。
 
 ---
 
@@ -181,13 +179,13 @@ $$
 
 大体积权重与数据归档托管于 [Release v1.0.0](https://github.com/ShaneLogic/AlphaDiffract-OpenEns10/releases/tag/v1.0.0)，可通过 `scripts/download_assets.sh` 按需拉取并自动校验 `SHA256SUMS.txt`：
 
-| 下载参数 | Release 归档文件 | 压缩体积 | 解压路径与内容 |
-| :--- | :--- | :---: | :--- |
-| `--models` | `alphadiffract-openens10-models.tar.gz` | 309 MB | `models/member_00.pt` – `member_09.pt`（10 模型权重） |
-| `--structures` | `mp_cifs_clean.tar.gz` + `cod_cifs_clean.tar.gz` | 112 + 29 MB | `data/structures/`（187,056 个清洗后标准 CIF） |
-| `--simulated` | `pxrd_simulated_sample_20k.tar.gz` | 137 MB | `data/pxrd_simulated/sample_{mp,cod}_100.bin`（20,000 条模拟谱） |
-| `--rruff` | `rruff_experimental_benchmark.tar.gz` | 97 MB | `data/pxrd_experimental_rruff/`（1,309 条实测基准与原始压缩包） |
-| `--all` | 全部 5 个归档 | 684 MB | 完整还原推理权重与数据集资产 |
+| 下载参数 | 压缩体积 | Release 归档与解压内容 |
+| :--- | :---: | :--- |
+| `--models` | 309 MB | `alphadiffract-openens10-models.tar.gz` — `models/member_00..09.pt`（10 模型权重） |
+| `--structures` | 141 MB | `mp_cifs_clean.tar.gz` + `cod_cifs_clean.tar.gz` — `data/structures/`（187,056 个 CIF） |
+| `--simulated` | 137 MB | `pxrd_simulated_sample_20k.tar.gz` — `data/pxrd_simulated/`（20,000 条模拟谱样例） |
+| `--rruff` | 97 MB | `rruff_experimental_benchmark.tar.gz` — `data/pxrd_experimental_rruff/`（1,309 条实测基准） |
+| `--all` | 684 MB | 下载并校验上述全部 5 个归档，完整还原推理权重与数据集资产 |
 
 ### 目录结构
 
