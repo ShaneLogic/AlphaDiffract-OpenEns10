@@ -366,7 +366,8 @@ def main():
     p.add_argument("--bf16", action="store_true", help="Enable bfloat16 autocast")
     p.add_argument("--compile", action="store_true", help="Enable torch.compile")
     p.add_argument("--max-val-batches", type=int, default=0, help="0=full val set")
-    p.add_argument("--resume", default="", help="Optional checkpoint .pt to resume from")
+    p.add_argument("--init-weights", default="", help="Optional pretrained checkpoint .pt to initialize model weights for fine-tuning (starts from epoch 0)")
+    p.add_argument("--resume", default="", help="Optional training checkpoint .pt to resume full optimizer/scheduler state from")
     args = p.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -445,15 +446,22 @@ def main():
     best_val_loss = float("inf")
     global_step = 0
 
-    if args.resume and Path(args.resume).is_file():
+    if args.init_weights and Path(args.init_weights).is_file():
+        ck = torch.load(args.init_weights, map_location=device, weights_only=False)
+        raw_model.load_state_dict(ck["model_state_dict"] if isinstance(ck, dict) and "model_state_dict" in ck else ck)
+        print(f"[TRAIN] Initialized model weights from {args.init_weights} for fine-tuning (epoch=0)", flush=True)
+    elif args.resume and Path(args.resume).is_file():
         ck = torch.load(args.resume, map_location=device, weights_only=False)
         raw_model.load_state_dict(ck["model_state_dict"])
-        optimizer.load_state_dict(ck["optimizer_state_dict"])
-        scheduler.load_state_dict(ck["scheduler_state_dict"])
-        start_epoch = int(ck["epoch"]) + 1
-        best_val_loss = float(ck.get("best_val_loss", float("inf")))
-        global_step = int(ck.get("global_step", 0))
-        print(f"[TRAIN] Resumed from {args.resume} at epoch={start_epoch}, best_val_loss={best_val_loss:.4f}", flush=True)
+        if "optimizer_state_dict" in ck and "scheduler_state_dict" in ck:
+            optimizer.load_state_dict(ck["optimizer_state_dict"])
+            scheduler.load_state_dict(ck["scheduler_state_dict"])
+            start_epoch = int(ck["epoch"]) + 1
+            best_val_loss = float(ck.get("best_val_loss", float("inf")))
+            global_step = int(ck.get("global_step", 0))
+            print(f"[TRAIN] Resumed from {args.resume} at epoch={start_epoch}, best_val_loss={best_val_loss:.4f}", flush=True)
+        else:
+            print(f"[TRAIN] Loaded weights-only checkpoint {args.resume} (no optimizer state; starting from epoch=0)", flush=True)
 
     rruff_path = Path(args.rruff_npz) if args.rruff_npz else None
     metrics_log = out_dir / "metrics.jsonl"

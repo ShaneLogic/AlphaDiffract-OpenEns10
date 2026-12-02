@@ -1,12 +1,12 @@
 # AlphaDiffract-OpenEns10：全开源 10 模型深度集成粉末 X 射线衍射（PXRD）结构解析包
 
-本项目提供一套基于**完全开源晶体数据库（Materials Project + 清洗后无机 COD）**训练并完成验收的 **10 模型同构深度集成（10-Model Deep Ensemble）AlphaDiffract 模型**。输入一条一维粉末 X 射线衍射（PXRD）谱图，模型可端到端预测未知晶体的：
+本项目提供一套基于 **完全开源晶体数据库（Materials Project + 清洗后无机 COD）** 训练并完成验收的 **10 模型同构深度集成（10-Model Deep Ensemble）AlphaDiffract 模型**。输入一条一维粉末 X 射线衍射（PXRD）谱图，模型可端到端预测未知晶体的：
 
 1. **晶系（Crystal System）**：7 大晶系概率分布与置信度；
 2. **空间群（Space Group）**：230 种空间群概率分布与 Top-K 候选清单；
 3. **晶胞参数（Lattice Parameters）**：规范 Niggli 约化晶胞的 $[a, b, c, \alpha, \beta, \gamma]$（含晶系对称性约束精修值与 10 模型集成不确定度）。
 
-> 📊 **交互式评估报告**：双击打开 [project_overview.html](./project_overview.html)（离线单文件，无需联网），查看数据集分布、训练误差收敛曲线、模型验证指标以及与 Hugging Face 开源单模型、文献闭源集成模型的详细对比。
+> 📊 **交互式评估报告**：克隆或下载本仓库后，在本地浏览器双击打开 [project_overview.html](./project_overview.html)（离线单文件，无需联网；GitHub 网页预览仅显示 HTML 源码），可交互查看数据集分布、训练误差收敛曲线、模型验证指标以及与 Hugging Face 开源单模型、文献闭源集成模型的详细对比。
 
 ---
 
@@ -31,7 +31,7 @@ AlphaDiffract-OpenEns10/
 ├── README.md                          # 本使用说明文档
 ├── project_overview.html              # 交互式数据集、训练收敛与基准对比报告（离线单文件）
 ├── requirements.txt                   # 推理与训练依赖
-├── models/                            # 10 模型集成权重包（通过 Release v1.0.0 一键下载，约 352 MB）
+├── models/                            # 10 模型集成权重目录（通过 Release v1.0.0 下载，压缩包 ~309 MB / 解压后 ~352 MB）
 │   ├── member_00.pt ~ member_09.pt    # 10 个独立训练成员的最优权重（Release 托管）
 │   ├── ensemble_config.json           # 架构、输入规范与成员清单
 │   └── maxsub.json                    # 230 空间群最大子群图距离矩阵
@@ -46,9 +46,9 @@ AlphaDiffract-OpenEns10/
 │   ├── quickstart_inference.py        # 极简 Python 推理示例
 │   └── sample_spectra/                # 5 条真实矿物实验 PXRD 样例（石英/方解石/刚玉/赤铁矿/黄铁矿）
 ├── data/                              # 数据集（结构文件 + PXRD 谱图 + 清单与配置，详见 data/DATA_README.md）
-│   ├── structures/                    # 100% 全量 187,056 个清洗后标准 CIF（MP + COD）
-│   ├── pxrd_simulated/                # 20,000 条开箱可用模拟谱图样例 + 全量 188 分片元数据索引
-│   ├── pxrd_experimental_rruff/       # 100% 全量 RRUFF 实验基准集与去重掩码
+│   ├── structures/                    # 全量 187,056 个清洗后标准 CIF 归档（Release 托管）
+│   ├── pxrd_simulated/                # 20,000 条模拟谱图样例（Release 托管）+ 全量 188 分片元数据索引
+│   ├── pxrd_experimental_rruff/       # 全量 RRUFF 实验基准集（Release 托管）与去重掩码
 │   └── manifests_and_configs/         # 锁定 90/10 划分清单、GSAS-II 仪器参数与模拟配置
 ├── training_pipeline/                 # 完整清洗、模拟、训练与同场基准评测源码
 └── evaluation/                        # 10 模型训练历史曲线与最终评测 JSON/Markdown 报告
@@ -66,10 +66,10 @@ AlphaDiffract-OpenEns10/
 pip install -r requirements.txt
 # 或手动安装：pip install torch numpy
 
-# 若通过 git clone 获取代码仓库，先从 GitHub Release (v1.0.0) 下载 10 个模型权重（~352 MB）
+# 若通过 git clone 获取代码仓库，先从 GitHub Release (v1.0.0) 下载 10 个模型权重（下载包 ~309 MB，解压后 ~352 MB）
 bash scripts/download_assets.sh --models
 
-# 如需同时下载全量 187,056 个 CIF、20,000 条模拟谱样例与 RRUFF 实验基准集：
+# 如需同时下载全量 187,056 个 CIF、20,000 条模拟谱样例与 RRUFF 实验基准集（总下载包 ~684 MB）：
 bash scripts/download_assets.sh --all
 ```
 
@@ -89,7 +89,7 @@ python -m alphadiffract.cli examples/sample_spectra/ --output predictions.csv
 python -m alphadiffract.cli your_MoKa_pattern.xy --wavelength 0.71073 --top-k 5 --device cuda
 ```
 
-> **快速提速提示**：默认加载全部 10 个模型以获得最高精度与不确定度估计；若需极速初筛，可加 `--n-models 5` 或 `--n-models 1`。
+> **推理速度选项**：默认加载全部 10 个模型以获得最高精度与不确定度估计；若需加快初筛速度，可加 `--n-models 5` 或 `--n-models 1`。
 
 ### 3. Python API 调用（推荐集成到科研工作流）
 
@@ -101,7 +101,7 @@ from alphadiffract import AlphaDiffractEnsemble
 # 自动加载 models/ 下全部 10 个模型（自动选择 cuda / mps / cpu）
 ens = AlphaDiffractEnsemble.from_dir("models", device="auto")
 
-# 对 Cu Kα (1.5406 Å) 两列 (2θ, Intensity) 文本文件推理
+# 对 Cu Kα 加权平均波长 (1.541838 Å) 的两列 (2θ, Intensity) 文本文件推理
 result = ens.predict_file("examples/sample_spectra/Calcite_R040070.txt", wavelength_a=1.541838, top_k=5)
 
 print("预测晶系 :", result["crystal_system"], f"({result['crystal_system_confidence']:.1%})")
@@ -141,28 +141,35 @@ python examples/quickstart_inference.py
 
 ---
 
-## 四、输入数据规范与注意事项（关键！）
+## 四、输入数据规范与注意事项
 
-为确保预测精度达到基准水平，请务必核对以下 4 条实验谱预处理要求：
+为确保预测精度达到基准水平，请核对以下 4 条实验谱预处理要求：
 
 1. **背景扣除**：模型在无背景的模拟谱与背景扣除后的实验谱上训练与验证。若原始 XRD 数据存在明显的非晶馒头峰或仪器底噪斜坡，**请先做基线/背景扣除**后再输入。
-2. **准确填写 X 射线波长**：模型内部统一在 **20 keV（$\lambda = 0.61992\,\text{Å}$）、$2\theta \in [5^\circ, 20^\circ]$** 的 8,192 点网格上推理。`preprocess.py` 会严格按布拉格定律：
-   $$2\theta_{\text{20keV}} = 2 \arcsin\!\left(\frac{0.61992}{\lambda_{\text{exp}}}\sin\theta_{\text{exp}}\right)$$
-   自动换算不同靶材的 $2\theta$ 坐标。**对应常见实验室 Cu $K\alpha$（1.5406 Å）的等效扫描范围约为 $2\theta_{\text{Cu}} \in [12.4^\circ, 51.3^\circ]$**，建议实测谱尽量完整覆盖该角度区间（至少覆盖 $12^\circ\text{–}52^\circ$）。
-3. **Niggli 约化晶胞约定**：模型输出的 6 个晶胞参数 $[a, b, c, \alpha, \beta, \gamma]$ 为**规范 Niggli 约化原胞（Primitive Niggli Cell）**，对于非简单格子（如面心 $F$、体心 $I$、底心 $C$），其约化胞边长与惯用单胞（Conventional Cell）存在标准基矢变换关系。
+2. **准确填写 X 射线波长**：模型内部统一在 20 keV（ $`\lambda = 0.61992\ \text{Å}`$ ）、 $`2\theta \in [5^\circ, 20^\circ]`$ 的 8,192 点网格上推理。`preprocess.py` 会按布拉格定律将不同靶材的 $`2\theta`$ 坐标换算至 20 keV 网格：
+
+   ```math
+   2\theta_{\text{20 keV}} = 2 \arcsin\left(\frac{0.61992}{\lambda_{\text{exp}}}\sin\theta_{\text{exp}}\right)
+   ```
+
+   对应常见实验室 Cu $`K\alpha`$（1.5406 Å）的等效扫描范围约为 $`2\theta_{\text{Cu}} \in [12.4^\circ, 51.3^\circ]`$，建议实测谱尽量完整覆盖该角度区间（至少覆盖 12°–52°）。
+3. **Niggli 约化晶胞约定**：模型输出的 6 个晶胞参数 $`[a, b, c, \alpha, \beta, \gamma]`$ 为 **规范 Niggli 约化原胞（Primitive Niggli Cell）**，对于非简单格子（如面心 $`F`$、体心 $`I`$、底心 $`C`$），其约化胞边长与惯用单胞（Conventional Cell）存在标准基矢变换关系。
 4. **适用物理边界**：
-   - 本模型擅长**单相无机多晶粉末**的对称性快速初筛与晶系/空间群候选排序（Top-5 空间群命中率在实测矿物上达 **77.5%–78.0%**）。
-   - 当前训练未显式建模**多相混合物**与**极强择优取向（织构）**；预测的晶胞参数适合作为初筛参考与不确定度排序，若需高精度晶胞常数仍建议结合 Top-K 候选空间群进行 Pawley / Le Bail / Rietveld 精修。
+   - 本模型适用于 **单相无机多晶粉末** 的对称性初筛与晶系/空间群候选排序（RRUFF 全量与单相集 Top-5 空间群准确率分别为 **77.46%** 与 **78.02%**）。
+   - 当前训练未显式建模 **多相混合物** 与 **强择优取向（织构）**；预测的晶胞参数适合作为初筛参考与不确定度排序，若需高精度晶胞常数仍建议结合 Top-K 候选空间群进行 Pawley / Le Bail / Rietveld 精修。
 
 ---
 
 ## 五、基于本数据集继续微调或复现训练
 
-数据集的详细结构、全量 187,056 个 CIF 文件以及全量 285.4 GB 模拟分片的拉取/重建说明见 [data/DATA_README.md](./data/DATA_README.md)。
+数据集的详细结构、全量 187,056 个 CIF 文件以及全量 285.4 GB 模拟分片的拉取/重建说明见 [data/DATA_README.md](./data/DATA_README.md)。运行以下命令前请先通过 `download_assets.sh` 下载所需数据资产。
 
-### 1. 使用内置 20,000 条模拟谱图样例快速跑通微调流程（本地验证）
+### 1. 使用 20,000 条分层模拟谱图样例运行本地微调流程
 
 ```bash
+# 下载模拟谱图样例与 RRUFF 验证集
+bash scripts/download_assets.sh --simulated --rruff
+
 python training_pipeline/train_fast.py \
   --shard-dir data/pxrd_simulated \
   --manifest data/pxrd_simulated/sample_split_manifest.json \
@@ -172,13 +179,16 @@ python training_pipeline/train_fast.py \
   --member-id 0 --seed 100 --epochs 2 --batch-size 64
 ```
 
-### 2. 在自定义体系上从已有权重继续微调
+### 2. 在自定义体系上从预训练权重继续微调
 
-可在上述命令中增加 `--resume models/member_00.pt`（或自定义加载 `model_state_dict` 调整学习率）对特定材料家族（如钙钛矿、电池正极、合金等）进行定向微调；建议同时对 10 个成员独立微调以保留深度集成的多样性增益。
+可在上述命令中增加 `--init-weights models/member_00.pt --lr 5e-5` 从预训练权重初始化并从第 0 轮开始在特定材料家族（如钙钛矿、电池正极、合金等）上微调；建议同时对 10 个成员独立微调以保留深度集成的多样性增益。（若需中断续训包含优化器状态的完整训练检查点 `last.pt`，可使用 `--resume`。）
 
 ### 3. 运行 RRUFF 全口径（Full + Unique）评测
 
 ```bash
+# 确保已下载模型权重与 RRUFF 基准集
+bash scripts/download_assets.sh --models --rruff
+
 python training_pipeline/eval_rruff_benchmark.py \
   --ckpts models/member_*.pt \
   --maxsub models/maxsub.json \
